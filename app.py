@@ -1,18 +1,112 @@
 import streamlit as st
 from groq import Groq
-st.set_page_config(page_title ="ai_interview_assist")
-st.title("AI INTERVIEW ASSISTANT")
-st.caption("Created by Divyasivasree K")
-role=st.selectbox("Job role",
-                  ["Python developer","Java developer","Data Analyst","Full stack developer"])
-key=st.secrets["GROQ_API_KEY"]
-client=Groq(api_key= key)
-prompt="Generate 5 interview questions for the role of" + role
-if st.button("Generate response"):
-  response=client.chat.completions.create(
-  model="openai/gpt-oss-20b",
-  messages=[{"role":"system","content":"you are a 10 years experienced Technical interviewer"},
-  {"role":"user","content":prompt}],
-  temperature=0.7)
-  output=response.choices[0].message.content
-  st.write(output)
+st.set_page_config(page_title="AI Interview Assistant")
+st.title("AI-INTERVIEW ASSISTANT")
+st.caption("Created by - Divyasivasree K")
+# 1. SIDEBAR WITH TWO EXPANDABLE TABS
+with st.sidebar:
+
+    with st.expander("My Profile"):
+        st.subheader("Profile Details")
+        st.write("**Name:** Divyasivasree K")
+        st.write("**Year:** Your Year")
+        st.write("**College:** Your College")
+        st.write("**Self Introduction:**")
+        st.write("I am a student interested in technology and AI.")
+
+    with st.expander("Project Description"):
+        st.subheader("AI Interview Assistant")
+        st.write("""
+        AI Interview Assistant is an AI-based
+        application that helps students prepare
+        for technical interviews.
+
+        Users can select their job role and
+        difficulty level to generate interview
+        questions and answers.
+
+        **Technologies Used:**
+        - Python
+        - Streamlit
+        - Groq API
+        - Generative AI
+        """)
+
+
+# 2. JOB ROLE DROPDOWN
+role = st.selectbox(
+    "Job Role",
+    [
+        "Python developer",
+        "Java developer",
+        "Data analyst",
+        "Full stack developer"
+    ]
+)
+
+
+# 3. DIFFICULTY DROPDOWN
+difficulty = st.selectbox(
+    "Difficulty",
+    ["Beginner", "Intermediate", "Advanced"]
+)
+
+
+# 4. MODEL SELECTION RADIO BUTTON
+models = {
+    "OpenAI GPT-OSS 120B": "openai/gpt-oss-120b",
+    "OpenAI GPT-OSS 20B": "openai/gpt-oss-20b",
+    "Qwen 3.8 27B": "qwen/qwen3.8-27b"
+}
+
+selected_model = st.radio(
+    "Select AI Model",
+    list(models.keys())
+)
+
+model_id = models[selected_model]
+
+
+# 5. GROQ API CONNECTION
+key = st.secrets["GROQ_API_KEY"]
+client = Groq(api_key=key)
+
+
+# 6. PROMPT INCLUDING ROLE AND DIFFICULTY
+prompt = f"""
+Generate 5 technical interview questions
+for the role of {role}.
+
+Difficulty Level: {difficulty}
+
+Provide questions and answers according
+to the selected difficulty level.
+"""
+
+
+# GENERATE RESPONSE WITH SPINNER
+if st.button("Generate Response"):
+
+    with st.spinner("Generating interview questions..."):
+
+        response = client.chat.completions.create(
+            model=model_id,
+            messages=[
+                {
+                    "role": "system",
+                    "content": "You are a technical interviewer with 10 years of experience."
+                },
+                {
+                    "role": "user",
+                    "content": prompt
+                }
+            ],
+            temperature=0.7,
+            max_tokens=2000
+        )
+
+        output = response.choices[0].message.content
+
+    st.success("Response generated successfully!")
+    st.subheader("Interview Questions")
+    st.write(output)
