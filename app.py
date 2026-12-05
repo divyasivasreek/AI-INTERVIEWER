@@ -9,10 +9,11 @@ with st.sidebar:
     with st.expander("My Profile"):
         st.subheader("Profile Details")
         st.write("**Name:** Divyasivasree K")
-        st.write("**Year:** Your Year")
-        st.write("**College:** Your College")
+        st.write("**Year:** 3rd year")
+        st.write("**College:** Sethu Institute of Technology")
         st.write("**Self Introduction:**")
-        st.write("I am a student interested in technology and AI.")
+        st.write("""I am an engineering student passionate about technology and innovation.
+I enjoy learning new skills and developing creative solutions.""")
 
     with st.expander("Project Description"):
         st.subheader("AI Interview Assistant")
